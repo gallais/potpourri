@@ -1,18 +1,22 @@
 \begin{code}
 %default total
 \end{code}
-%<*motivation>
+%<*motivationType>
 \begin{code}
 data Tree
   = Leaf
   | Node Tree Bits8 Tree
+\end{code}
+%</motivationType>
 
+%<*motivationCode>
+\begin{code}
 sum : Tree -> Nat
 sum t = case t of
-  Leaf => 0
+  Leaf => Z
   Node l b r =>
     let m = sum l
         n = sum r
     in (m + cast b + n)
 \end{code}
-%</motivation>
+%</motivationCode>

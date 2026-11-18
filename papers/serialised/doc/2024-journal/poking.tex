@@ -380,9 +380,10 @@ position past the last of these offsets, we read the 8-bytes-long
 offsets one by one and pass them to the continuation, making sure
 that we move the current position by 8 bytes before every recursive call.
 
-We can readily use this function to inspect a top-level
-constructor in a correct-by-construction manner like in
-the following example.
+\begin{example}[Unfolding the ]
+We can readily use the \IdrisFunction{out} function to inspect a
+top-level constructor in a correct-by-construction manner like in the
+following example.
 
 \noindent
 \begin{minipage}[t]{.4\textwidth}
@@ -403,6 +404,7 @@ to reduce in each of the lambda-case's branches.
 The use of \IdrisType{Singleton} guarantees that
 we indeed return the appropriate boolean for the
 tree we are pointing to.
+\end{example}
 
 \subsection{Offering a Convenient View}\label{sec:dataview}
 

@@ -1,12 +1,12 @@
 \begin{lstlisting}
-int sumAt (uint8_t buf[], int *ptr) {
-  uint8_t tag = buf[*ptr]; (*ptr)++;
+int sum (uint8_t **buf) {
+  uint8_t tag = **buf; (*buf)++;
   switch (tag) {
     case 0: return 0;
     case 1:
-      int m = sumAt(buf, ptr);
-      uint8_t b = buf[*ptr]; (*ptr)++;
-      int n = sumAt(buf, ptr);
+      int m = sum(buf);
+      uint8_t b = **buf; (*buf)++;
+      int n = sum(buf);
       return (m + (int) b + n);
     default: exit(-1); }}
 \end{lstlisting}

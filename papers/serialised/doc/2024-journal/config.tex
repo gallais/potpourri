@@ -22,10 +22,18 @@
   language=C,
   numbers=left,
   numberstyle=\tiny,
-  stepnumber=1,
   numbersep=5pt,
+  backgroundcolor=\color{yellow!5},
   breaklines=true,
-  otherkeywords={uint8_t},
+  keywordstyle=\textbf,
+  emph={sum,exit}, emphstyle=\IdrisFunction,
+  emph={[2]int,uint8_t},emphstyle={[2]\IdrisType},
+  identifierstyle=\IdrisBound,
+  literate=%
+   {0}{{\IdrisData{0}}}{1}%
+   {1}{{\IdrisData{1}}}{1}%
+   {+}{{\IdrisFunction{+}}}{1}%
+   {-}{{\IdrisData{-}}}{1}%
 }
 
 \usepackage{pgfplots}
@@ -61,9 +69,10 @@
 %%% Links to supplementary material
 \newcommand{\suppfile}[1]{File \texttt{#1}}
 
-%%% Remark environment
+%%% Remark and Example environments
 \usepackage{amsthm}
 \newtheorem{remark}{Idris Specifics}
+\newtheorem{example}{Example}
 
 \usepackage{xifthen}% provides \isempty test
 %%% Hoare logic

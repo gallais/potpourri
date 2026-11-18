@@ -1,37 +1,57 @@
 \section{Introduction}\label{sec:intro}
 
-In (typed) functional language we are used to manipulating
-structured data by pattern-matching on it.
-We include an illustrative example below.
+In typed functional languages we handle structured data by
+%
+representing it using algebraic data types,
+%
+and processing it using pattern-matching.
+%
+This approach has obvious benefits: simply by virtue of
+being accepted by the compiler, a definition is known to be
+%
+free of runtime failures~\citep{DBLP:journals/jcss/Milner78}
+%(there will be no runtime failure),
+%
+covering~\citep{MANUAL:conference/types/Coquand1992},
+%(all the possible alternatives have been handled)
+%
+and (in languages such as Agda or Idris)
+total~\citep{DBLP:journals/jucs/ATurner04}
+% (evaluation will terminate)
+.
 
-\smallskip\noindent
-\begin{minipage}{.45\textwidth}
-  \begin{center}
-    \input{binary-tree}
-  \end{center}
-\end{minipage}\hfill
-\begin{minipage}{.45\textwidth}
-  \ExecuteMetaData[Motivating.idr.tex]{motivation}
-\end{minipage}
+\begin{example}[]
+In the small \idris{} snippets below we have:
+%
+on the left, the definition of a type of binary trees
+storing bytes in their nodes and nothing at their leaves;
+%
+on the right, a function \IdrisFunction{sum} adding
+up the values stored in its input's nodes.
+
 \smallskip
+\begin{minipage}[t]{.45\textwidth}
+  \ExecuteMetaData[Motivating.idr.tex]{motivationType}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\textwidth}
+  \ExecuteMetaData[Motivating.idr.tex]{motivationCode}
+\end{minipage}
 
-On the left, an example of a binary tree storing bytes in its nodes and
-nothing at its leaves.
+The function \IdrisFunction{sum} proceeds by pattern-matching on its
+input \IdrisBound{t}:
 %
-On the right, a small \idris{} snippet declaring the corresponding
-inductive type \IdrisType{Tree} with two constructors \IdrisData{Leaf}
-and \IdrisData{Node} and defining a function \IdrisFunction{sum}
-adding up all of the nodes' contents.
+if the tree is a \IdrisData{Leaf} then we immediately
+return \IdrisData{Z} (the constructor for the natural
+number 0),
 %
-It proceeds by pattern-matching on its input \IdrisBound{t}:
+otherwise we have a \IdrisData{Node} packing
+a left subtree (\IdrisBound{l}), a byte (\IdrisBound{b}),
+and a right subtree (\IdrisBound{r}).
 %
-if the tree is a leaf then we immediately return 0,
-otherwise we start by recursively summing up the left and right subtrees, cast the
-byte to a natural number and add everything up.
-%
-Simply by virtue of being accepted by the typechecker, we know that
-this function is covering (all the possible patterns have been handled)
-and total (all the recursive calls are performed on smaller trees).
+We call \IdrisFunction{sum} recursively on the left and right
+subtrees, cast the byte to a natural number and add
+everything up.
+\end{example}
 
 \begin{remark}[Semantic Highligthing]
   All of the code snippets in this paper are semantically
@@ -46,11 +66,12 @@ and total (all the recursive calls are performed on smaller trees).
   and \IdrisBound{bound variables}.
 \end{remark}
 
-At runtime, the tree will quite probably be represented by
-constructors-as-structs and substructures-as-pointers:
+At runtime, a standard representation for such trees is based
+on the constructors-as-structs and
+substructures-as-pointers approach~\citep{DBLP:journals/ijpp/Hoare75}:
 %
-each constructor will be a struct with a tag indicating which
-constructor is represented and subsequent fields will store
+each constructor becomes a struct with a tag indicating which
+constructor is represented and subsequent fields storing
 the constructors' arguments.
 %
 Each argument will either be a value (e.g. a byte) or a pointer
@@ -61,7 +82,7 @@ encoding, proving that a dispatch over a tag is covering, and that
 the pointer-chasing is terminating relies on global invariants
 tying the encoding to the inductive type.
 %
-Crucially, the functional language allows us to ignore all of these
+Crucially, functional languages allow us to ignore all of these
 details and program at a higher level of abstraction where we can
 benefit from strong static guarantees.
 
@@ -108,16 +129,15 @@ the tree-processing \IdrisFunction{sum} function we defined above.
 If we were using a lower-level language however, we could directly
 process the serialised data without the need to fully deserialise it.
 %
-Even a naïve port of \IdrisFunction{sum} to C can indeed work
-directly over buffers:
+Even a naïve (still recursive) port of \IdrisFunction{sum} to C can
+indeed work directly over buffers:
 
 {\usestt \input{sum-at}}
 
-This function takes a buffer of bytes, and
-a pointer currently indicating the start of a tree
-and returns the corresponding sum.
+This function takes a pointer to a buffer of bytes containing
+a tree and returns the corresponding sum.
 %
-We start (line 2) by reading the byte the pointer is referencing and
+We start (line 2) by reading the first byte in the buffer and
 immediately move the pointer past it.
 %
 This is the tag indicating which constructor is at the root of the tree
@@ -147,19 +167,36 @@ explicitly mentions buffer reads,
 and relies on undocumented global invariants
 such as the structure of the data stored in the buffer,
 or the fact that the pointer is being moved along and points directly past
-the end of a subtree once \texttt{sumAt} has finished computing
+the end of a subtree once \IdrisFunction{sum} has finished computing
 its sum.
 
-Our goal with this work is to completely hide all of these
-dangerous aspects
-and offer the user the ability to program over serialised data
-just as seamlessly and correctly as
-if they were processing inductive values.
+\subsection{Our Goal}
+
+This work aims to completely hide all of these dangerous aspects
+and offer users the ability to program over serialised data
+just as seamlessly and correctly as if they were processing
+inductive values.
+
+\cite{DBLP:conf/ecoop/VollmerSCSK0TN17, DBLP:conf/pldi/VollmerKRS0N19}
+have demonstrated that it is possible to seamlessly program
+in a functional style over data represented in a flat buffer.
 %
-We will see that
-Quantitative Type Theory (QTT)~\citep{DBLP:conf/birthday/McBride16, DBLP:conf/lics/Atkey18}
+Their approach is based on developing a new language,
+type system, and compiler pipeline.
+\todo{reread carefully for more accurate description of the work}
+
+
+It is their pioneering work which inspired us to tackle this problem
+with our own toolkits.
+%
+We will see that Quantitative Type Theory (QTT)~\citep{DBLP:conf/birthday/McBride16, DBLP:conf/lics/Atkey18}
 as implemented in \idris{}~\citep{DBLP:conf/ecoop/Brady21}
-empowers us to do just that purely in library code.
+empowers us to develop an approach purely in library code.
+%
+Using a host dependently typed language additionally allows us
+to offer an interface for correct-by-construction programming,
+as well as the ability to write generic programs working for
+entire classes of datatypes.
 
 \subsection{Seamless Programming over Serialised Data}\label{sec:seamless}
 
