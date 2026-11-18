@@ -78,7 +78,7 @@ namespace Data
 
 namespace Serialising
 
-  export
+  public export
 \end{code}
 %<*serialising>
 \begin{code}
@@ -208,18 +208,35 @@ namespace Pointer
 \end{code}
 %</elem>
 \begin{code}
-  export
+  namespace PRINTONLY
 \end{code}
 %<*pointermu>
 \begin{code}
-  record Mu (cs : Data nm) (t : Data.Mu cs) where
-    constructor MkMu
-    muBuffer : Buffer
-    muPosition : Int
-    muSize : Int
+    record Mu (cs : Data nm) (t : Data.Mu cs) where
+      constructor MkMu
+      muBuffer : Buffer
+      muPosition : Int
+      muSize : Int
 \end{code}
 %</pointermu>
 \begin{code}
+
+  export
+  data Mu : (cs : Data nm) -> (t : Data.Mu cs) -> Type where
+    MkMu : Buffer -> Int -> Int -> Mu cs t
+
+  export
+  muBuffer : Mu cs t -> Buffer
+  muBuffer (MkMu buf _ _) = buf
+
+  export
+  muPosition : Mu cs t -> Int
+  muPosition (MkMu _ pos _) = pos
+
+  export
+  muSize : Mu cs t -> Int
+  muSize (MkMu _ _ sz) = sz
+
 
   namespace Poke
 
@@ -847,7 +864,7 @@ namespace Pointer
       r <- display r
       pure "(node \{l} \{show (getSingleton b)} \{r})"
 
-namespace Serialising
+namespace Pointer.Serialising
 
   export
 \end{code}
@@ -870,27 +887,30 @@ public export
 FilePath : Type
 FilePath = String
 
-||| readFromFile creates a pointer to a datastructure stored in a file
-||| @ cs   is the datatype you want to use to decode the buffer's content
-||| @ safe signals whether to check the file's header matches the declared datatype
+namespace Pointer
+
+  ||| readFromFile creates a pointer to a datastructure stored in a file
+  ||| @ cs   is the datatype you want to use to decode the buffer's content
+  ||| @ safe signals whether to check the file's header matches the declared datatype
+  export
 \end{code}
 %<*readFromFile>
 \begin{code}
-readFromFile : {default True safe : Bool} ->
-               (cs : Data nm) -> FilePath -> IO (Exists (Pointer.Mu cs))
-readFromFile cs fp
-  = do Right buf <- createBufferFromFile fp
-         | Left err => failWith (show err)
-       skip <- getInt buf 0
-       when safe $ do
-         cs' <- getData buf 8
-         unless (eqData cs cs') $ failWith $ unlines
-           [ "Description mismatch:"
-           , "expected:", show cs, "but got:", show cs' ]
-       let pos = skip + 8
-       pure (Evidence t (MkMu buf pos (!(rawSize buf) - pos)))
+  readFromFile : {default True safe : Bool} ->
+                 (cs : Data nm) -> FilePath -> IO (Exists (Pointer.Mu cs))
+  readFromFile cs fp
+    = do Right buf <- createBufferFromFile fp
+           | Left err => failWith (show err)
+         skip <- getInt buf 0
+         when safe $ do
+           cs' <- getData buf 8
+           unless (eqData cs cs') $ failWith $ unlines
+             [ "Description mismatch:"
+             , "expected:", show cs, "but got:", show cs' ]
+         let pos = skip + 8
+         pure (Evidence t (MkMu buf pos (!(rawSize buf) - pos)))
 
-  where 0 t : Data.Mu cs -- postulated as an abstract value
+    where 0 t : Data.Mu cs -- postulated as an abstract value
 \end{code}
 %</readFromFile>
 \begin{code}
