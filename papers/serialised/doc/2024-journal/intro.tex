@@ -165,38 +165,61 @@ As we can readily see, this program
 directly performs pointer arithmetic,
 explicitly mentions buffer reads,
 and relies on undocumented global invariants
-such as the structure of the data stored in the buffer,
+such as the structure of the data stored linearly in the buffer,
 or the fact that the pointer is being moved along and points directly past
 the end of a subtree once \IdrisFunction{sum} has finished computing
 its sum.
 
-\subsection{Our Goal}
+\subsection{Enabling Research Changing the Paradigm}
 
-This work aims to completely hide all of these dangerous aspects
-and offer users the ability to program over serialised data
-just as seamlessly and correctly as if they were processing
-inductive values.
-
-\cite{DBLP:conf/ecoop/VollmerSCSK0TN17, DBLP:conf/pldi/VollmerKRS0N19}
-have demonstrated that it is possible to seamlessly program
-in a functional style over data represented in a flat buffer.
+This work is motivated by, and brings together, ideas and technologies
+both old and new that are enabling a change of paradigm: the ability
+to program directly over data stored linearly in buffers in a
+functional style.
 %
-Their approach is based on developing a new language,
-type system, and compiler pipeline.
-\todo{reread carefully for more accurate description of the work}
-
-
-It is their pioneering work which inspired us to tackle this problem
-with our own toolkits.
+The functional approach completely hides away all of the error-prone
+aspects (pointer manipulations, manual checking of invariants) typical
+of C programming.
 %
-We will see that Quantitative Type Theory (QTT)~\citep{DBLP:conf/birthday/McBride16, DBLP:conf/lics/Atkey18}
-as implemented in \idris{}~\citep{DBLP:conf/ecoop/Brady21}
-empowers us to develop an approach purely in library code.
+Instead programmers program as if they were manipulating inductively
+defined data types in a way that is seamless, correct-by-construction,
+and even generic.
+
+The pioneering works of Vollmer, Koparkar, Rainey, Sakka, Kulkarni,
+Newton, Spall, Chamith, and
+Tobin-Hochstadt~\citeyearpar{DBLP:conf/ecoop/VollmerSCSK0TN17,
+  DBLP:conf/pldi/VollmerKRS0N19}
+demonstrated that it is possible to seamlessly program
+in a purely functional style over data represented in a linear buffer
+and inspired us to tackle this problem with our own toolkits.
 %
+Their approach is based on developing a new language, type system, and
+compiler pipeline whilst we build a libray in an expressive host
+language.
+%
+Bypassing deserialisation allows them to completely change the
+complexity class of some operations, a result we manage to reproduce.
+\todo{reread carefully for more accurate description of the work, add
+  forward pointer to performance section}
+
+Quantitative Type Theory
+(QTT)~\citep{DBLP:conf/birthday/McBride16, DBLP:conf/lics/Atkey18} as
+implemented in \idris{}~\citep{DBLP:conf/ecoop/Brady21} provides us
+with a language whose type systems combines both linear and dependent
+types.
+
+\todo{Add references to uses of linearity (e.g. Guillaume's)}
+
 Using a host dependently typed language additionally allows us
-to offer an interface for correct-by-construction programming,
-as well as the ability to write generic programs working for
-entire classes of datatypes.
+to build components rooted in the correct-by-construction approach
+to programming:
+%
+by offering a library of efficient components indexed over their naïve
+meaning~\cite{DBLP:conf/sfp/BradyMH07} programmers can confidently
+build performant programs whose result is known to be correct.
+
+Last but not least, the expressive type system lends itself to writing
+generic programs working for entire classes of datatypes~\cite{}.
 
 \subsection{Seamless Programming over Serialised Data}\label{sec:seamless}
 
