@@ -64,7 +64,7 @@ module List where
   ⟦ Push c b ⟧ = ⟦ c ⟧ ∘ (b :>_)
 
   -- We can now reimplement mapK' using (C B) instead of
-  -- (List> B → List> B), using apply in the base case to
+  -- (List> B → List> B), using ⟦_⟧ in the base case to
   -- get the continuation to compute.
   mapC' : (A → B) → List> A → C B → List> B
   mapC' f []        c = ⟦ c ⟧ []
@@ -74,7 +74,7 @@ module List where
   mapC f xs = mapC' f xs Id
 
 
-  -- Renaming:
+  -- C, Id, Push are a bit obscure. So we rename:
   -- C    to List<
   -- Id   to []
   -- Push to _<:_
@@ -118,14 +118,14 @@ module Tree where
   mapK : (A → B) → Tree> A → Tree> B
   mapK f t = mapK' f t id
 
-  -- C B stands for a (Tree> B → Tree> B) function
-  -- We kickstart mapK with (so we get Id)
+  -- C A B stands for the continuation (aka a (Tree> B → Tree> B) function)
+  -- We kickstart mapK with id (so we get Id)
   data C (A B : Set) : Set where
     Id    : C A B                       -- Id corresponds to id
 
     -- When we evaluate the left subtree, we have:
     -- 1. already transformed the node and so we have a B
-    -- 2. not gotten to around to the right subtree and so the continuation
+    -- 2. not gotten around to the right subtree and so the continuation
     --    is storing the right subtree of type (Tree> A) together with the
     --    function (A → B) we need to apply to it.
     --    We will eventually get around to evaluating that map once we have
@@ -144,7 +144,7 @@ module Tree where
   -- traversal.
 
   {-# TERMINATING #-}
-  ⟦_⟧ : C A B → Tree> B → Tree> B
+  ⟦_⟧ : C A B → (Tree> B → Tree> B) -- meaning turning data into continuations
   mapC' : (A → B) → Tree> A → C A B → Tree> B
 
   ⟦ Id               ⟧ t = t                        -- identity
