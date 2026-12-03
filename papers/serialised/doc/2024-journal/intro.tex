@@ -190,8 +190,10 @@ Newton, Spall, Chamith, and
 Tobin-Hochstadt~\citeyearpar{DBLP:conf/ecoop/VollmerSCSK0TN17,
   DBLP:conf/pldi/VollmerKRS0N19}
 demonstrated that it is possible to seamlessly program
-in a purely functional style over data represented in a linear buffer
-and inspired us to tackle this problem with our own toolkits.
+in a purely functional style over data represented in a linear buffer.
+%
+It is these works that inspired us to tackle this problem with our own
+toolkits.
 %
 Their approach is based on developing a new language, type system, and
 compiler pipeline whilst we build a libray in an expressive host
@@ -203,13 +205,16 @@ and document with benchmarks in \Cref{sec:timing}.
 \todo{reread carefully for more accurate description of the work, add
   forward pointer to performance section}
 
-Quantitative Type Theory
+Our approach was made possible by Quantitative Type Theory
 (QTT)~\citep{DBLP:conf/birthday/McBride16, DBLP:conf/lics/Atkey18} as
-implemented in \idris{}~\citep{DBLP:conf/ecoop/Brady21} provides us
-with a language whose type systems combines both linear and dependent
-types.
+implemented in \idris{}~\citep{DBLP:conf/ecoop/Brady21}.
+%
+It gives us a language whose type system combines an
+erased quantity quantity and dependent types.
 
-\todo{Add references to uses of linearity (e.g. Guillaume's)}
+The erased quantity gives us certainty that the runtime-irrelevant
+specification data used to prove programs correct will be completely
+removed during compilation.
 
 Using a host dependently typed language additionally allows us
 to build components rooted in the correct-by-construction approach
@@ -220,7 +225,11 @@ meaning~\cite{DBLP:conf/sfp/BradyMH07} programmers can confidently
 build performant programs whose result is known to be correct.
 
 Last but not least, the expressive type system lends itself to writing
-generic programs working for entire classes of datatypes~\cite{}.
+generic programs working for entire classes of
+datatypes~\cite{DBLP:conf/ifip2-1/AltenkirchM02}.
+
+It is all of these ideas coming together that give us a library
+for seamless, correct and generic programming over serialised data.
 
 \subsection{Seamless Programming over Serialised Data}\label{sec:seamless}
 
